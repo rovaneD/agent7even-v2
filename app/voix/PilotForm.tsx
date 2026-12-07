@@ -49,7 +49,7 @@ export default function PilotForm() {
         started.current = true
         trackEvent('voix_form_start', { field: (e.target as HTMLElement).getAttribute('name') ?? '' })
       }}
-      aria-label="Pilot application"
+      aria-label="Start your free trial"
       style={box}
     >
       <div style={group}>
@@ -107,10 +107,10 @@ export default function PilotForm() {
         <input id="voix-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <button type="submit" disabled={status === 'sending'} style={{ font: 'inherit', fontSize: 15, fontWeight: 500, background: ink, color: '#FFFFFF', border: 0, borderRadius: 999, padding: '16px 24px', minHeight: 52, cursor: status === 'sending' ? 'wait' : 'pointer', marginTop: 8, opacity: status === 'sending' ? 0.7 : 1 }}>
-        {status === 'sending' ? 'Sending…' : 'Apply for a founding spot'}
+        {status === 'sending' ? 'Sending…' : 'Start my free 14-day trial'}
       </button>
       {status === 'error' && <p role="alert" style={{ margin: 0, fontSize: 13, color: '#B4232A' }}>{error}</p>}
-      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: muted }}>We’ll reply within one business day. We never share your details.</p>
+      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: muted }}>No card needed. We’ll be in touch within one business day. We never share your details.</p>
     </form>
   )
 }
@@ -120,18 +120,18 @@ const small: CSSProperties = { margin: 0, fontSize: 14, lineHeight: 1.6, color: 
 const h4: CSSProperties = { margin: 0, fontSize: 15, fontWeight: 600 }
 
 const NEXT_STEPS: [string, string][] = [
-  ['We review your application', 'We reply by email within one business day, from a real person on our team.'],
-  ['30-minute setup call', 'We learn your treatments, pricing, policies and how you like to sound. We do the setup.'],
+  ['We get in touch', 'Within one business day, by email, from a real person on our team.'],
+  ['One short setup call', 'We build Voix from your website and menu, then go over your treatments, prices and policies with you. We do the setup.'],
   ['You approve every answer', 'You review what Voix will say. Nothing goes live until you approve it.'],
   ['Voix starts answering', 'You forward missed and after-hours calls to Voix. Your number stays the same, and you get a summary of every call.'],
 ]
 
-/** Shown after a successful application: what happens next, what the pilot is, what happens after. */
+/** Shown after a successful trial signup: what happens next, the trial, and what happens after. */
 function PilotSubmitted({ box, firstName }: { box: CSSProperties; firstName: string }) {
   return (
     <div role="status" style={{ ...box, gap: 24 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <h3 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Thanks{firstName ? `, ${firstName}` : ''}. Your application is in.</h3>
+        <h3 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Thanks{firstName ? `, ${firstName}` : ''}. Your free trial is on its way.</h3>
         <p style={small}>We sent a confirmation to your email. Here’s what happens next.</p>
       </div>
 
@@ -148,22 +148,20 @@ function PilotSubmitted({ box, firstName }: { box: CSSProperties; firstName: str
       </ol>
 
       <div style={{ borderTop: '1px solid #ECEDF1', paddingTop: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={h4}>The pilot</span>
+        <span style={h4}>Your free trial</span>
         <p style={small}>
-          14 days free, no credit card. We do the full setup at no cost. We ask for the setup call, access to your booking software and
-          a short weekly check-in so we can tune Voix with you.
+          14 days free, no card and no contract. We do the full setup. All we need from you is the setup call and a quick check of
+          Voix’s answers.
         </p>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={h4}>When the 14 days end</span>
         <p style={small}>
-          You get a results report on what Voix handled. If you want to continue, we set pricing with you based on your call volume,
-          locations and goals. There’s no obligation: if you stop, you simply stop forwarding calls to Voix.
+          Before day 14 you get a report on what Voix answered and booked, and we confirm your price: $99 a month for up to 100
+          answered calls, $199 for up to 250, $349 for up to 500. There’s no obligation: if you stop, you simply stop forwarding calls.
         </p>
       </div>
-
-      <p style={small}>If the 10 founding spots fill, we’ll offer you a place in the next group.</p>
 
       {DEMO_TEL ? (
         <a href={DEMO_TEL} style={{ alignSelf: 'flex-start', textDecoration: 'none', background: ink, color: '#FFFFFF', borderRadius: 999, padding: '13px 22px', fontSize: 15, fontWeight: 500 }}>

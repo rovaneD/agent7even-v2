@@ -51,11 +51,11 @@ export async function recordPilotRequest(supabase: SupabaseClient, input: PilotR
     await sendTransactionalEmail({
       to: await getNotifyEmail(),
       replyTo: input.email || undefined,
-      subject: `Voix pilot request — ${input.spa_name || input.contact_name || 'new spa'}${input.source === 'phone' ? ' (by phone)' : ''}`,
-      title: 'New Voix pilot request',
+      subject: `Voix trial signup — ${input.spa_name || input.contact_name || 'new spa'}${input.source === 'phone' ? ' (by phone)' : ''}`,
+      title: 'New Voix trial signup',
       body: lines.join('\n'),
       link: '/voix/app/admin?view=spas',
-      ctaLabel: 'Open pilot requests →',
+      ctaLabel: 'Open trial signups →',
       throwOnError: true,
     })
   } catch (err) {
@@ -68,14 +68,14 @@ export async function recordPilotRequest(supabase: SupabaseClient, input: PilotR
     await sendTransactionalEmail({
       to: input.email,
       replyTo: await getNotifyEmail(),
-      subject: 'We got your Voix pilot application',
-      title: `Thanks${input.contact_name ? `, ${input.contact_name.split(' ')[0]}` : ''}. Your application is in.`,
+      subject: 'Your Voix free trial: what happens next',
+      title: `Thanks${input.contact_name ? `, ${input.contact_name.split(' ')[0]}` : ''}. Your free trial is on its way.`,
       body: [
-        `We received your application for ${input.spa_name || 'your spa'} to join the Voix pilot. Here\u2019s what happens next:`,
-        '1. We review your application and reply within one business day.\n2. A 30-minute setup call: we learn your treatments, pricing, policies and how you like to sound. We do the setup.\n3. You approve every answer. Nothing goes live until you do.\n4. Voix starts answering: you forward missed and after-hours calls, your number stays the same, and you get a summary of every call.',
-        'The pilot is 14 days free, no credit card. We ask for the setup call, access to your booking software and a short weekly check-in.',
-        'When the 14 days end, you get a results report. If you want to continue, we set pricing with you based on your call volume, locations and goals. There\u2019s no obligation: if you stop, you simply stop forwarding calls to Voix.',
-        'If the 10 founding spots fill, we\u2019ll offer you a place in the next group. Questions in the meantime? Just reply to this email.',
+        `Thanks for starting a free trial of Voix for ${input.spa_name || 'your spa'}. Here\u2019s what happens next:`,
+        '1. We get in touch within one business day.\n2. One short setup call: we build Voix from your website and menu, then go over your treatments, prices and policies with you. We do the setup.\n3. You approve every answer. Nothing goes live until you do.\n4. Voix starts answering: you forward missed and after-hours calls, your number stays the same, and you get a summary of every call.',
+        'Your trial is 14 days free, no card and no contract. All we need from you is the setup call and a quick check of Voix\u2019s answers.',
+        'Before day 14 you get a report on what Voix answered and booked, and we confirm your price: $99 a month for up to 100 answered calls, $199 for up to 250, $349 for up to 500. There\u2019s no obligation: if you stop, you simply stop forwarding calls to Voix.',
+        'Questions in the meantime? Just reply to this email.',
       ].join('\n\n'),
     }).catch((err) => console.error('[voix/pilot] confirmation email failed:', err))
   }

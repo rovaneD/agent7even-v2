@@ -54,9 +54,15 @@ const faqs: [string, string][] = [
   ['Does it replace my front desk?', 'No. It covers the calls your team can’t take, so they can focus on the clients in front of them.'],
   ['Can I change what it says?', 'Anytime. Update a price, policy or special, approve it, and Voix uses it from the next call.'],
   ['Do I need a new phone number?', 'No. You forward missed and after-hours calls to Voix. Your number stays the same.'],
-  ['How many spas are in the pilot?', 'Ten founding spas. We review every application and pick spas where Voix can make the biggest difference. If the first group fills, we’ll offer you a place in the next one.'],
-  ['Which booking software does Voix work with?', 'All of them, in request mode: Voix collects the service and the time that suits the caller, and your team confirms it in your own software. We’re building direct booking system by system, starting with the systems our pilot spas use. Tell us yours in the application.'],
-  ['What does it cost after the pilot?', 'Pricing depends on your spa: your call volume, number of locations and what you want Voix to handle. We set it with you during the pilot, using your real call numbers. There’s no obligation to continue after the 14 days; if you stop, you simply stop forwarding calls.'],
+  ['How much of my time does setup take?', 'One short call. We build Voix from your website and menu, you check what it will say, and you forward your missed calls. We do the rest.'],
+  ['Which booking software does Voix work with?', 'All of them, in request mode: Voix collects the service and the time that suits the caller, and your team confirms it in your own software. We’re building direct booking system by system, starting with the systems our first spas use. Tell us yours when you sign up.'],
+  ['What happens after the 14 days?', 'You decide. Pricing follows how many calls Voix answers for you each month: up to 100 is $99, up to 250 is $199 and up to 500 is $349. Before day 14 we show you what Voix answered and booked and confirm your price. No card to start and no contract; if you stop, you simply stop forwarding calls.'],
+]
+
+const PRICE_TIERS: [string, string][] = [
+  ['Up to 100 calls a month', '$99/mo'],
+  ['Up to 250 calls a month', '$199/mo'],
+  ['Up to 500 calls a month', '$349/mo'],
 ]
 
 const safety: [string, string][] = [
@@ -84,7 +90,7 @@ export default function VoixLanding() {
         </nav>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           {DEMO_TEL && <a href={DEMO_TEL} style={{ ...pillLight, padding: '13px 22px', fontSize: 15 }}>Call the spa demo</a>}
-          <a href="#pilot" style={{ ...pillDark, padding: '13px 22px', fontSize: 15 }}>Apply for a pilot spot</a>
+          <a href="#trial" style={{ ...pillDark, padding: '13px 22px', fontSize: 15 }}>Start free trial</a>
         </div>
       </header>
 
@@ -94,14 +100,14 @@ export default function VoixLanding() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
               <p style={{ margin: 0, alignSelf: 'flex-start', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: muted, background: '#F2F3F6', borderRadius: 999, padding: '7px 14px' }}>
                 <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: 999, background: blue, display: 'inline-block' }} />
-                Applications open for 10 founding pilot spas
+                Free for 14 days. We set it up for you.
               </p>
               <h1 style={{ margin: 0, fontFamily: serif, fontWeight: 400, fontSize: 'clamp(52px, 7vw, 88px)', lineHeight: 0.95, letterSpacing: '-0.025em' }}>The front desk that never misses a call.</h1>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: body, maxWidth: 440 }}>An AI receptionist customized to your med spa. Voix answers missed and after-hours calls in your spa’s voice, uses only the answers you approve, and captures every consultation request.</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
-                <a href="#pilot" style={pillDark}>Apply for one of 10 spots</a>
+                <a href="#trial" style={pillDark}>Start your free trial</a>
                 <a href="#how" style={pillLight}>See how it works</a>
               </div>
               <p style={{ margin: 0, fontSize: 13, color: muted }}>Your number. Your voice. Always there.</p>
@@ -252,29 +258,40 @@ export default function VoixLanding() {
           </div>
         </section>
 
-        <section id="pilot" style={{ background: '#F3F4F6' }}>
+        <section id="trial" style={{ background: '#F3F4F6' }}>
+          <span id="pilot" aria-hidden="true" />
           <div style={{ ...wrap, paddingTop: 88, paddingBottom: 88, display: 'flex', flexWrap: 'wrap', gap: 64, alignItems: 'flex-start' }}>
             <div style={{ flex: '1 1 440px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 24, paddingTop: 16 }}>
-              <p style={eyebrow}>Founding pilot</p>
+              <p style={eyebrow}>Free 14-day trial</p>
               <h2 style={h2}>Try Voix free for 14 days.</h2>
-              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: body, maxWidth: 460 }}>We’re opening 10 founding spots and working closely with each spa to get Voix right. We review every application and reply within one business day. We do the setup; you tell us what works.</p>
+              <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: body, maxWidth: 460 }}>No card and no contract. We set Voix up for you from your website and menu, you forward your missed calls, and it starts answering. We’ll be in touch within one business day.</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 40, marginTop: 8 }}>
                 <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>You get</h3>
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.75, color: body }}>
-                    <li>Full setup, at no cost</li>
+                    <li>Full setup, done for you</li>
                     <li>14 days of answered calls</li>
-                    <li>A results report at the end</li>
+                    <li>A report of what Voix answered and booked</li>
                   </ul>
                 </div>
                 <div style={{ flex: '1 1 200px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>We ask for</h3>
+                  <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>From you</h3>
                   <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14, lineHeight: 1.75, color: body }}>
-                    <li>A 30-minute setup call</li>
-                    <li>Access to your booking software</li>
-                    <li>A short weekly check-in</li>
+                    <li>One short setup call</li>
+                    <li>A quick check of Voix’s answers</li>
+                    <li>Forwarding your missed calls</li>
                   </ul>
                 </div>
+              </div>
+              <div style={{ background: '#FFFFFF', borderRadius: 20, padding: '18px 20px', maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>If you keep it after 14 days</h3>
+                {PRICE_TIERS.map(([calls, price]) => (
+                  <div key={calls} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 14, color: body, borderTop: '1px solid #ECEDF1', paddingTop: 8 }}>
+                    <span>{calls}</span>
+                    <span style={{ fontWeight: 600, color: ink, fontVariantNumeric: 'tabular-nums' }}>{price}</span>
+                  </div>
+                ))}
+                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: muted }}>Counted by the calls Voix answers, so only the ones your team misses. Callbacks to your clients are included. More than 500 a month? We’ll set a price with you.</p>
               </div>
               {SALES_TEL && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16, background: '#FFFFFF', borderRadius: 20, padding: '18px 20px', marginTop: 8, maxWidth: 620 }}>

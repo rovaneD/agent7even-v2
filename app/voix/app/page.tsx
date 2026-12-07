@@ -32,7 +32,7 @@ export default async function VoixAppHome() {
           New to Voix? Try it free for 14&nbsp;days.
         </h2>
         <p className="mb-8 text-center text-[15px] leading-relaxed text-[#4A5061]">
-          We&apos;re opening 10 founding spots. Apply below and we&apos;ll reply within one business&nbsp;day.
+          No card needed, and we set it up for you. We&apos;ll be in touch within one business&nbsp;day.
         </p>
         <div className="rounded-[28px] bg-white p-6 sm:p-8">
           <PilotForm />

@@ -4,7 +4,13 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { trackEvent } from '@/lib/gtag'
 import { blue, body, eyebrow, h2, ink, line, muted, serif, wrap } from './voixStyles'
 
-const WEEKS_PER_MONTH = 52 / 12
+/** Monthly price by calls Voix answers (the missed ones). Keep in step with PRICE_TIERS in VoixLanding. */
+const TIERS: [number, number][] = [
+  [100, 99],
+  [250, 199],
+  [500, 349],
+]
+const priceFor = (answered: number) => TIERS.find(([max]) => answered <= max)?.[1] ?? null
 
 const SOURCES = {
   zenoti: 'https://www.zenoti.com/thecheckin/how-track-salon-call-conversion-rate',
@@ -50,7 +56,7 @@ const statNum: CSSProperties = { fontFamily: serif, fontSize: 'clamp(44px, 5vw, 
 const srcLink: CSSProperties = { color: muted, fontSize: 12 }
 
 export default function MissedCallCost() {
-  const [calls, setCalls] = useState(80)
+  const [calls, setCalls] = useState(300)
   const [missedPct, setMissedPct] = useState(37)
   const [bookPct, setBookPct] = useState(20)
   const [visit, setVisit] = useState(527)
@@ -64,9 +70,12 @@ export default function MissedCallCost() {
     set(v)
   }
 
-  const missedPerWeek = calls * (missedPct / 100)
-  const lostBookingsPerMonth = missedPerWeek * (bookPct / 100) * WEEKS_PER_MONTH
+  const missedPerMonth = calls * (missedPct / 100)
+  const lostBookingsPerMonth = missedPerMonth * (bookPct / 100)
   const lostPerMonth = lostBookingsPerMonth * visit
+  const price = priceFor(Math.round(missedPerMonth))
+  // First visits a month that would cover the price.
+  const breakEven = price ? Math.max(1, Math.ceil(price / visit)) : null
 
   return (
     <section id="cost" style={{ borderTop: `1px solid ${line}` }}>
@@ -101,7 +110,7 @@ export default function MissedCallCost() {
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'stretch' }}>
           <div style={{ flex: '1 1 420px', minWidth: 0, background: '#F3F4F6', borderRadius: 24, padding: 'clamp(24px, 4vw, 36px)', display: 'flex', flexDirection: 'column', gap: 26 }}>
             <h3 style={{ margin: 0, fontSize: 21, fontWeight: 600 }}>Run your own numbers</h3>
-            <Slider label="Calls per week" hint="All inbound calls to your spa." value={calls} min={20} max={400} step={5} format={(n) => String(n)} onChange={onAny(setCalls)} />
+            <Slider label="Calls per month" hint="All inbound calls to your spa. Not sure? A rough guess is fine." value={calls} min={20} max={1500} step={10} format={(n) => String(n)} onChange={onAny(setCalls)} />
             <Slider
               label="Calls that go unanswered"
               hint="Industry average is 37%. Include after-hours calls."
@@ -146,16 +155,27 @@ export default function MissedCallCost() {
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 15, lineHeight: 1.5, color: '#D9DDE8' }}>
               <span>
-                That’s about <strong style={{ color: '#FFFFFF' }}>{Math.round(missedPerWeek)} missed calls a week</strong> and{' '}
+                That’s about <strong style={{ color: '#FFFFFF' }}>{Math.round(missedPerMonth)} missed calls a month</strong> and{' '}
                 <strong style={{ color: '#FFFFFF' }}>{Math.round(lostBookingsPerMonth)} first visits a month at stake</strong>, before counting repeat
                 visits, memberships or referrals.
               </span>
               <span style={{ fontSize: 13, lineHeight: 1.5, color: '#B9BFD0' }}>
                 An estimate from the numbers above, not a guarantee. Some callers leave a message, book online or call back, and not every
-                consultation becomes a treatment. Your pilot report shows what Voix actually booked.
+                consultation becomes a treatment. Your trial report shows what Voix actually booked.
               </span>
-              <a href="#pilot" style={{ alignSelf: 'flex-start', textDecoration: 'none', background: '#FFFFFF', color: ink, borderRadius: 999, padding: '14px 22px', fontSize: 15, fontWeight: 500 }}>
-                Stop missing calls: apply for a spot
+              <div style={{ borderTop: '1px solid rgba(255,255,255,0.18)', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <span style={{ fontSize: 14, color: '#B9BFD0' }}>Voix would answer those {Math.round(missedPerMonth)} calls. Your price after 14 free days:</span>
+                <span style={{ fontFamily: serif, fontSize: 40, lineHeight: 1.05, color: '#FFFFFF', fontVariantNumeric: 'tabular-nums' }} aria-live="polite">
+                  {price ? `${money(price)}/month` : 'We’ll set it with you'}
+                </span>
+                <span style={{ fontSize: 13, lineHeight: 1.5, color: '#B9BFD0' }}>
+                  {breakEven
+                    ? `${breakEven === 1 ? 'One booked first visit' : `${breakEven} booked first visits`} a month covers it. No card to start.`
+                    : 'More than 500 answered calls a month. No card to start.'}
+                </span>
+              </div>
+              <a href="#trial" style={{ alignSelf: 'flex-start', textDecoration: 'none', background: '#FFFFFF', color: ink, borderRadius: 999, padding: '14px 22px', fontSize: 15, fontWeight: 500 }}>
+                Start your free 14-day trial
               </a>
             </div>
           </div>

@@ -18,7 +18,7 @@ export const pillLight: CSSProperties = { textDecoration: 'none', border: '1px s
 const demoPhone = process.env.NEXT_PUBLIC_VOIX_DEMO_PHONE?.trim()
 export const DEMO_TEL: string | null = demoPhone ? `tel:${demoPhone}` : null
 
-/** NEXT_PUBLIC_VOIX_SALES_PHONE: Voix's own AI line that explains the product and takes pilot requests. */
+/** NEXT_PUBLIC_VOIX_SALES_PHONE: Voix's own AI line that explains the product and takes trial signups. */
 const salesPhone = process.env.NEXT_PUBLIC_VOIX_SALES_PHONE?.trim()
 export const SALES_TEL: string | null = salesPhone ? `tel:${salesPhone}` : null
 
