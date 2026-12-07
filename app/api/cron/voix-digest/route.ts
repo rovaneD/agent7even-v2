@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { localDateKey, localHour, sendDigest } from '@/lib/voix/digest'
 import type { VoixAccount } from '@/lib/voix/types'
+import { placeDueCallRequests } from '@/lib/voix/callRequests'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -16,6 +17,11 @@ export async function GET(req: Request) {
   }
 
   const supabase = createServiceClient()
+  // "Have Voix call me" requests queued overnight are called from 9am their time.
+  const callsPlaced = await placeDueCallRequests(supabase).catch((err) => {
+    console.error('[cron/voix-digest] call requests failed:', err)
+    return 0
+  })
   const { data: accounts, error } = await supabase
     .from('voix_accounts')
     .select('id, name, timezone, alert_emails, status, digest_enabled, digest_hour')
@@ -52,5 +58,5 @@ export async function GET(req: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, results })
+  return NextResponse.json({ ok: true, results, callsPlaced })
 }

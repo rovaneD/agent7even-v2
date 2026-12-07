@@ -5,6 +5,7 @@ import { formatPhone } from '@/lib/voix/format'
 import { REASON_LABELS, type VoixFollowupReason, type VoixOutcome } from '@/lib/voix/types'
 import { followupReasonFor } from '@/lib/voix/followupReason'
 import { recordPilotRequest } from '@/lib/voix/pilotRequests'
+import { recordCallRequestResult } from '@/lib/voix/callRequests'
 
 const STATUS_RANK = { ongoing: 0, ended: 1, analyzed: 2 } as const
 type CallStatus = keyof typeof STATUS_RANK
@@ -171,6 +172,8 @@ function text(v: unknown, max = 200): string | null {
  * callback_phone, instagram, booking_software, locations, preferred_time, wants_pilot.
  */
 async function ingestSalesCall(supabase: SupabaseClient, event: RetellEvent, call: RetellCall): Promise<IngestResult> {
+  // "Have Voix call me" demo calls: record how the call went on the request.
+  const demo = await recordCallRequestResult(supabase, event, call)
   if (event !== 'call_analyzed') return { ok: true, sales: `sales line ${event}` }
   const a = call.call_analysis ?? {}
   const c = (a.custom_analysis_data ?? {}) as Record<string, unknown>
@@ -184,12 +187,13 @@ async function ingestSalesCall(supabase: SupabaseClient, event: RetellEvent, cal
     contact_name: text(c.contact_name),
     spa_name: spa,
     email: text(c.email, 320),
-    phone: text(c.callback_phone, 40) ?? text(call.from_number, 40),
+    // On a call Voix placed, the spa's number is the one we dialed.
+    phone: text(c.callback_phone, 40) ?? text(call.direction === 'outbound' ? call.to_number : call.from_number, 40),
     instagram: text(c.instagram, 120),
     booking_software: text(c.booking_software, 60),
     locations: text(c.locations, 40),
     preferred_time: text(c.preferred_time),
-    notes: text(a.call_summary, 2000),
+    notes: [demo ? 'Asked for a demo call on the site.' : null, text(a.call_summary, 2000)].filter(Boolean).join(' ') || null,
   })
   return { ok: true, sales: 'Pilot request saved from sales line' }
 }

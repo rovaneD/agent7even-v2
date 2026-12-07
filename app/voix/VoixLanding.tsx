@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import Link from 'next/link'
 import VoixHero from './VoixHero'
 import PilotForm from './PilotForm'
+import CallMeForm from './CallMeForm'
 import MissedCallCost from './MissedCallCost'
 import VoixTracker from './VoixTracker'
 import { DEMO_TEL, SALES_TEL, blue, body, eyebrow, h2, ink, line, muted, pillDark, pillLight, sans, serif, wrap } from './voixStyles'
@@ -121,12 +122,29 @@ export default function VoixLanding() {
                   <ExperienceVoix />
                 </div>
               )}
+              <a href="#call" style={{ alignSelf: 'flex-start', fontSize: 14, color: blue, textDecoration: 'none', fontWeight: 500 }}>Or have Voix call you →</a>
             </div>
           </div>
           <VoixHero />
         </section>
 
         <MissedCallCost />
+
+        <section id="call" style={{ background: '#F3F4F6' }}>
+          <div style={{ ...wrap, paddingTop: 80, paddingBottom: 80, display: 'flex', flexWrap: 'wrap', gap: 56, alignItems: 'center' }}>
+            <div style={{ flex: '1 1 380px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+              <p style={eyebrow}>Hear it for yourself</p>
+              <h2 style={h2}>Have Voix call you.</h2>
+              <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: body, maxWidth: 460 }}>
+                Leave your number and Voix calls you in about a minute. Ask what it would say to your callers, how booking works or what it costs. It’s the same voice your clients would hear.
+              </p>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: muted, maxWidth: 460 }}>
+                It says it’s an AI at the start, calls once, and only between 8am and 9pm your time.
+              </p>
+            </div>
+            <CallMeForm style={{ flex: '1 1 400px', minWidth: 0 }} />
+          </div>
+        </section>
 
         <section id="features" style={{ borderTop: `1px solid ${line}` }}>
           <div style={{ ...wrap, paddingTop: 72, paddingBottom: 96, display: 'flex', flexDirection: 'column', gap: 48 }}>
