@@ -1,12 +1,20 @@
 import Link from 'next/link'
 import { requireVoixAccount } from '@/lib/voix/access'
 import { dayLabel, formatDuration, formatPhone, formatTime, startOfZonedDay } from '@/lib/voix/format'
-import { CALL_LIST_SELECT, type VoixCall, type VoixOutcome } from '@/lib/voix/types'
+import { CALL_LIST_SELECT, clientPhone, type VoixCall, type VoixOutcome } from '@/lib/voix/types'
 import OutcomeBadge from '../../_components/OutcomeBadge'
 
 export const dynamic = 'force-dynamic'
 
 const PAGE_SIZE = 50
+
+const RANGES: { key: string; label: string; days: number | null; stat: string }[] = [
+  { key: '7', label: '7 days', days: 7, stat: 'last 7 days' },
+  { key: '30', label: '30 days', days: 30, stat: 'last 30 days' },
+  { key: '90', label: '90 days', days: 90, stat: 'last 90 days' },
+  { key: 'all', label: 'All time', days: null, stat: 'all time' },
+]
+const DEFAULT_RANGE = 'all'
 
 const TABS: { key: string; label: string; outcomes: VoixOutcome[] | null }[] = [
   { key: 'all', label: 'All calls', outcomes: null },
@@ -20,7 +28,9 @@ type ListCall = Pick<
   VoixCall,
   | 'id'
   | 'status'
+  | 'direction'
   | 'from_number'
+  | 'to_number'
   | 'caller_name'
   | 'started_at'
   | 'duration_sec'
@@ -36,7 +46,7 @@ export default async function CallsPage({
   searchParams,
 }: {
   params: Promise<{ accountId: string }>
-  searchParams: Promise<{ tab?: string; q?: string; before?: string }>
+  searchParams: Promise<{ tab?: string; q?: string; before?: string; range?: string }>
 }) {
   const { accountId } = await params
   const sp = await searchParams
@@ -44,6 +54,7 @@ export default async function CallsPage({
   const tz = account.timezone
 
   const tab = TABS.find((t) => t.key === sp.tab) ?? TABS[0]
+  const range = RANGES.find((r) => r.key === sp.range) ?? RANGES.find((r) => r.key === DEFAULT_RANGE)!
   const q = (sp.q ?? '').replace(/[^\p{L}\p{N} +\-'.@]/gu, '').trim().slice(0, 60)
   const before = sp.before && !Number.isNaN(Date.parse(sp.before)) ? new Date(sp.before).toISOString() : null
 
@@ -58,30 +69,23 @@ export default async function CallsPage({
   if (q) {
     const digits = q.replace(/\D/g, '')
     const ors = [`caller_name.ilike.%${q.replace(/[%_]/g, '')}%`]
-    if (digits.length >= 3) ors.push(`from_number.ilike.%${digits}%`)
+    if (digits.length >= 3) ors.push(`from_number.ilike.%${digits}%`, `to_number.ilike.%${digits}%`)
     query = query.or(ors.join(','))
   }
 
   const todayStart = startOfZonedDay(tz).toISOString()
-  const weekStart = startOfZonedDay(tz, new Date(), -6).toISOString()
+  const rangeStart = range.days ? startOfZonedDay(tz, new Date(), -(range.days - 1)).toISOString() : null
+  if (rangeStart) query = query.gte('started_at', rangeStart)
+  const inRange = <T extends { gte: (c: string, v: string) => T }>(q: T) => (rangeStart ? q.gte('started_at', rangeStart) : q)
 
-  const [{ data: rows }, { count: todayCount }, { count: weekCount }, { count: weekBooked }, { count: weekPerson }] =
+  const countQ = () => supabase.from('voix_calls').select('id', { count: 'exact', head: true }).eq('account_id', account.id)
+  const [{ data: rows }, { count: todayCount }, { count: rangeCount }, { count: rangeBooked }, { count: rangePerson }] =
     await Promise.all([
       query,
-      supabase.from('voix_calls').select('id', { count: 'exact', head: true }).eq('account_id', account.id).gte('started_at', todayStart),
-      supabase.from('voix_calls').select('id', { count: 'exact', head: true }).eq('account_id', account.id).gte('started_at', weekStart),
-      supabase
-        .from('voix_calls')
-        .select('id', { count: 'exact', head: true })
-        .eq('account_id', account.id)
-        .gte('started_at', weekStart)
-        .in('outcome', ['booked', 'rescheduled']),
-      supabase
-        .from('voix_calls')
-        .select('id', { count: 'exact', head: true })
-        .eq('account_id', account.id)
-        .gte('started_at', weekStart)
-        .in('outcome', ['callback_needed', 'clinical', 'complaint']),
+      countQ().gte('started_at', todayStart),
+      inRange(countQ()),
+      inRange(countQ().in('outcome', ['booked', 'rescheduled'])),
+      inRange(countQ().in('outcome', ['callback_needed', 'clinical', 'complaint'])),
     ])
 
   const all = (rows ?? []) as ListCall[]
@@ -103,10 +107,12 @@ export default async function CallsPage({
   }
 
   const base = `/voix/app/${account.id}/calls`
-  const href = (next: { tab?: string; q?: string; before?: string | null }) => {
+  const href = (next: { tab?: string; q?: string; before?: string | null; range?: string }) => {
     const p = new URLSearchParams()
     const t = next.tab ?? tab.key
     if (t !== 'all') p.set('tab', t)
+    const r = next.range ?? range.key
+    if (r !== DEFAULT_RANGE) p.set('range', r)
     const qq = next.q ?? q
     if (qq) p.set('q', qq)
     if (next.before) p.set('before', next.before)
@@ -116,9 +122,9 @@ export default async function CallsPage({
 
   const stats = [
     { label: 'Calls today', value: todayCount ?? 0 },
-    { label: 'Calls, last 7 days', value: weekCount ?? 0 },
-    { label: 'Booked or moved, 7 days', value: weekBooked ?? 0 },
-    { label: 'Needed a person, 7 days', value: weekPerson ?? 0 },
+    { label: `Calls, ${range.stat}`, value: rangeCount ?? 0 },
+    { label: `Booked or moved, ${range.stat}`, value: rangeBooked ?? 0 },
+    { label: `Needed a person, ${range.stat}`, value: rangePerson ?? 0 },
   ]
 
   return (
@@ -132,6 +138,7 @@ export default async function CallsPage({
         </div>
         <form action={base} className="flex w-full max-w-xs items-center gap-2 sm:w-auto">
           {tab.key !== 'all' ? <input type="hidden" name="tab" value={tab.key} /> : null}
+          {range.key !== DEFAULT_RANGE ? <input type="hidden" name="range" value={range.key} /> : null}
           <input
             name="q"
             defaultValue={q}
@@ -147,6 +154,21 @@ export default async function CallsPage({
             <div className="text-[26px] font-semibold leading-none tracking-tight">{s.value}</div>
             <div className="mt-1.5 text-xs text-[#5B6070]">{s.label}</div>
           </div>
+        ))}
+      </div>
+
+      <div className="mb-3 flex flex-wrap items-center gap-1 text-sm">
+        <span className="mr-1 text-[#5B6070]">Showing</span>
+        {RANGES.map((r) => (
+          <Link
+            key={r.key}
+            href={href({ range: r.key, before: null })}
+            className={`rounded-full px-2.5 py-1 font-medium ${
+              r.key === range.key ? 'bg-[#E8ECF9] text-[#1B2236]' : 'text-[#4A5061] hover:bg-[#F1F2F5]'
+            }`}
+          >
+            {r.label}
+          </Link>
         ))}
       </div>
 
@@ -166,10 +188,10 @@ export default async function CallsPage({
 
       {calls.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#D5D8E0] bg-white px-6 py-16 text-center">
-          <p className="text-[15px] font-medium">{q || tab.key !== 'all' ? 'No calls match.' : 'No calls yet.'}</p>
+          <p className="text-[15px] font-medium">{q || tab.key !== 'all' || range.days ? 'No calls match.' : 'No calls yet.'}</p>
           <p className="mt-1 text-sm text-[#5B6070]">
-            {q || tab.key !== 'all'
-              ? 'Try another filter or search.'
+            {q || tab.key !== 'all' || range.days
+              ? 'Try a longer time range, another filter or search.'
               : 'Calls show up here within a minute of hanging up.'}
           </p>
         </div>
@@ -193,10 +215,10 @@ export default async function CallsPage({
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="truncate text-[15px] font-medium">
-                              {c.caller_name || formatPhone(c.from_number)}
+                              {c.caller_name || formatPhone(clientPhone(c))}
                             </span>
                             {c.caller_name ? (
-                              <span className="text-sm text-[#5B6070]">{formatPhone(c.from_number)}</span>
+                              <span className="text-sm text-[#5B6070]">{formatPhone(clientPhone(c))}</span>
                             ) : null}
                             {c.urgent ? (
                               <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#A12B2B]">

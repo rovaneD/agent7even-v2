@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requireVoixAccount } from '@/lib/voix/access'
 import { formatDateTime, formatDuration, formatPhone } from '@/lib/voix/format'
-import type { VoixCall, VoixFollowup, VoixFollowupEvent, VoixMember } from '@/lib/voix/types'
+import { clientPhone, type VoixCall, type VoixFollowup, type VoixFollowupEvent, type VoixMember } from '@/lib/voix/types'
 import OutcomeBadge from '../../../_components/OutcomeBadge'
 import FollowupPanel from '../../../_components/FollowupPanel'
 
@@ -26,16 +26,17 @@ export default async function CallDetailPage({
     .maybeSingle()
   if (!callRow) notFound()
   const call = callRow as VoixCall
+  const phone = clientPhone(call)
 
   const [{ data: fupRow }, { data: memberRows }, { data: history }] = await Promise.all([
     supabase.from('voix_followups').select('*').eq('call_id', call.id).maybeSingle(),
     supabase.from('voix_members').select('id, email, full_name, role').eq('account_id', account.id).order('full_name'),
-    call.from_number
+    phone
       ? supabase
           .from('voix_calls')
           .select('id, started_at, outcome, status')
           .eq('account_id', account.id)
-          .eq('from_number', call.from_number)
+          .or(`from_number.eq.${phone},to_number.eq.${phone}`)
           .neq('id', call.id)
           .order('started_at', { ascending: false })
           .limit(5)
@@ -63,10 +64,10 @@ export default async function CallDetailPage({
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[36px] leading-tight" style={{ fontFamily: 'var(--voix-serif), Georgia, serif' }}>
-            {call.caller_name || formatPhone(call.from_number)}
+            {call.caller_name || formatPhone(phone)}
           </h1>
           <p className="mt-1 text-sm text-[#5B6070]">
-            {call.caller_name ? `${formatPhone(call.from_number)} · ` : ''}
+            {call.caller_name ? `${formatPhone(phone)} · ` : ''}
             {formatDateTime(call.started_at, tz)} · {formatDuration(call.duration_sec)}
             {call.direction !== 'inbound' ? ` · ${call.direction === 'web' ? 'Web test call' : 'Outbound'}` : ''}
           </p>
@@ -132,7 +133,7 @@ export default async function CallDetailPage({
           <FollowupPanel
             accountId={account.id}
             callId={call.id}
-            callerPhone={call.from_number}
+            callerPhone={phone}
             timezone={tz}
             followup={followup}
             events={(eventRows ?? []) as VoixFollowupEvent[]}
@@ -150,9 +151,9 @@ export default async function CallDetailPage({
               <div className="flex justify-between gap-4">
                 <dt className="text-[#5B6070]">Phone</dt>
                 <dd className="text-right">
-                  {call.from_number ? (
-                    <a href={`tel:${call.from_number.replace(/[^\d+]/g, '')}`} className="text-[#3355D6]">
-                      {formatPhone(call.from_number)}
+                  {phone ? (
+                    <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="text-[#3355D6]">
+                      {formatPhone(phone)}
                     </a>
                   ) : (
                     '—'

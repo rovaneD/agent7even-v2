@@ -163,4 +163,9 @@ export type VoixFollowupEvent = {
 }
 
 export const CALL_LIST_SELECT =
-  'id, account_id, retell_call_id, direction, status, from_number, caller_name, started_at, duration_sec, summary, outcome, urgent, treatment_interest, is_sample'
+  'id, account_id, retell_call_id, direction, status, from_number, to_number, caller_name, started_at, duration_sec, summary, outcome, urgent, treatment_interest, is_sample'
+
+/** The client's number: who called in, or who Voix called out to. */
+export function clientPhone(c: Pick<VoixCall, 'direction' | 'from_number' | 'to_number'>): string | null {
+  return c.direction === 'outbound' ? c.to_number : c.from_number
+}
